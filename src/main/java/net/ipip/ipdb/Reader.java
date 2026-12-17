@@ -78,6 +78,9 @@ public class Reader {
                 } else {
                     node = this.readNode(node, 0);
                 }
+                if (node < 0) {
+                    throw new InvalidDatabaseException("invalid node index");
+                }
             }
 
             this.v4offset = node;
@@ -128,7 +131,7 @@ public class Reader {
         return Arrays.copyOfRange(data.split("\t", this.meta.Fields.length * this.meta.Languages.size()), off, off+this.meta.Fields.length);
     }
     
-    private int findNode(byte[] binary) throws NotFoundException {
+    private int findNode(byte[] binary) throws NotFoundException, InvalidDatabaseException {
 
         int node = 0;
 
@@ -139,11 +142,14 @@ public class Reader {
         }
 
         for (int i = 0; i < bit; i++) {
-            if (node > this.nodeCount) {
+            if (node >= this.nodeCount) {
                 break;
             }
 
             node = this.readNode(node, 1 & ((0xFF & binary[i / 8]) >> 7 - (i % 8)));
+            if (node < 0) {
+                throw new InvalidDatabaseException("invalid node index");
+            }
         }
 
         if (node > this.nodeCount) {
