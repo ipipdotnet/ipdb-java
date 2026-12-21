@@ -59,6 +59,24 @@ public class Risk {
         return new RiskInfo(data);
     }
 
+    /**
+     * Looks up a V2 risk record using the CN language fields.
+     *
+     * @param addr IPv4 or IPv6 address
+     * @return the record, or null if the address or language is not found
+     * @throws IPFormatException if the address is invalid or unsupported
+     * @throws InvalidDatabaseException if the database record is invalid
+     * @throws NumberFormatException if risk_score is not a valid Java int
+     */
+    public RiskV2Info findV2Info(String addr) throws IPFormatException, InvalidDatabaseException {
+        Map<String, String> data = this.findMap(addr, "CN");
+        if (data == null) {
+            return null;
+        }
+
+        return new RiskV2Info(data);
+    }
+
     public String fields() {
         return Arrays.toString(this.reader.getSupportFields());
     }

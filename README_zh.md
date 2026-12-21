@@ -23,6 +23,27 @@
         }
 </pre>
 
+## 风险数据库 V2
+
+```java
+Risk db = new Risk("/path/to/risk-v2.ipdb");
+RiskV2Info info = db.findV2Info("1.1.1.1");
+if (info != null) {
+    System.out.println(info.getCountryCode());
+    System.out.println(info.getFirstSeen());
+    System.out.println(info.getLastSeen());
+    System.out.println(info.getRiskType());
+    System.out.println(info.getRiskScore());
+}
+```
+
+`findV2Info` 使用 `CN` 语言字段，依次映射 `country_code`、`first_seen`、
+`last_seen`、`risk_type` 和 `risk_score`。缺失的字符串字段返回空字符串，
+评分缺失或为空时返回 `0`；评分不是有效的 Java `int`（包括溢出）时，查询抛出
+`NumberFormatException`。未找到地址或不支持 `CN` 时返回 `null`。
+调用方需处理构造函数的 `IOException`、查询的 `IPFormatException` 和
+`InvalidDatabaseException`。原有 `findInfo()` / `RiskInfo` 接口保持不变。
+
 ### IPDB格式可支持的字段说明
 <pre>
 country_name : 国家名字 
